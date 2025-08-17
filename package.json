@@ -1,0 +1,27 @@
+{
+  "name": "practise123",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "cucumber-js",
+    "test:report": "cucumber-js --format html:cucumber-report.html",
+    "test:verbose": "cucumber-js --format progress-bar",
+    "test:dev": "node scripts/run-tests.js dev",
+    "test:qa": "node scripts/run-tests.js qa",
+    "test:prod": "node scripts/run-tests.js production"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@playwright/test": "^1.54.2",
+    "@types/node": "^24.3.0",
+    "ts-node": "^10.9.1",
+    "typescript": "^5.0.0"
+  },
+  "dependencies": {
+    "@cucumber/cucumber": "^12.1.0",
+    "dotenv": "^17.2.1"
+  }
+}

@@ -1,0 +1,76 @@
+name: Daily RudderStack Tests
+
+# This workflow is DISABLED by default
+# To enable this workflow:
+# 1. Remove the "on" section below
+# 2. Uncomment the "on" section with the schedule
+# 3. Commit and push the changes
+
+# DISABLED: Uncomment the lines below to enable daily test execution
+# on:
+#   schedule:
+#     # Runs daily at 2:00 AM UTC
+#     - cron: '0 2 * * *'
+#   workflow_dispatch: # Allows manual trigger from GitHub UI
+
+# Currently disabled - no triggers defined
+on: {}
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    
+    strategy:
+      matrix:
+        node-version: [18.x, 20.x]
+    
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+      
+    - name: Setup Node.js ${{ matrix.node-version }}
+      uses: actions/setup-node@v4
+      with:
+        node-version: ${{ matrix.node-version }}
+        cache: 'npm'
+        
+    - name: Install dependencies
+      run: npm ci
+      
+    - name: Install Playwright browsers
+      run: npx playwright install --with-deps
+      
+    - name: Create environment config
+      run: |
+        echo "NODE_ENV=production" >> $GITHUB_ENV
+        echo "PRODUCTION_BASE_URL=https://app.rudderstack.com" >> $GITHUB_ENV
+        echo "PRODUCTION_LOGIN_EMAIL=vakonef776@futebr.com" >> $GITHUB_ENV
+        echo "PRODUCTION_LOGIN_PASSWORD=Tester07!!!!" >> $GITHUB_ENV
+        echo "PRODUCTION_BROWSER_HEADLESS=true" >> $GITHUB_ENV
+        echo "PRODUCTION_VIEWPORT=1366x768" >> $GITHUB_ENV
+        echo "PRODUCTION_TIMEOUT=120000" >> $GITHUB_ENV
+        
+    - name: Run tests in production environment
+      run: npm run test:prod
+      env:
+        NODE_ENV: production
+        PRODUCTION_BASE_URL: https://app.rudderstack.com
+        PRODUCTION_LOGIN_EMAIL: ${{ secrets.PRODUCTION_LOGIN_EMAIL }}
+        PRODUCTION_LOGIN_PASSWORD: ${{ secrets.PRODUCTION_LOGIN_PASSWORD }}
+        
+    - name: Upload test results
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: test-results-${{ matrix.node-version }}
+        path: |
+          screenshots/
+          cucumber-report.html
+          test-results/
+          
+    - name: Upload test report
+      uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: cucumber-report-${{ matrix.node-version }}
+        path: cucumber-report.html
